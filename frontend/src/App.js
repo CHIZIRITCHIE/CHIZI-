@@ -471,11 +471,16 @@ const App = () => {
       return;
     }
 
-    try {
-      const response = await axios.get(`${API}/strategies/${strategyId}`);
-      setSelectedStrategy(response.data);
-    } catch (error) {
-      console.error('Error fetching strategy:', error);
+    const strategy = strategies.find(s => s.id === strategyId);
+    if (strategy) {
+      setSelectedStrategy(strategy);
+    } else {
+      try {
+        const response = await axios.get(`${API}/strategies/${strategyId}`);
+        setSelectedStrategy(response.data);
+      } catch (error) {
+        console.error('Error fetching strategy:', error);
+      }
     }
   };
 
