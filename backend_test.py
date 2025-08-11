@@ -63,18 +63,18 @@ class MQ5APITester:
         return success
 
     def test_create_strategy(self):
-        """Test creating a new strategy with the specified test data"""
+        """Test creating a new strategy with the specified test data from review request"""
         test_strategy = {
-            "name": "Test Stochastic EA",
-            "initial_lot_size": 0.001,
-            "profit_target": 2.0,
-            "loss_threshold": 2.0,
-            "timeframe": "M5",
-            "currency_pairs": ["EURUSD", "GBPUSD"],
+            "name": "Fixed Stochastic Strategy",
+            "initial_lot_size": 0.01,
+            "profit_target": 5.0,
+            "loss_threshold": 3.0,
+            "timeframe": "M15",
+            "currency_pairs": ["EURUSD", "GBPUSD", "USDJPY"],
             "stochastic_settings": {
-                "k_period": 14,
-                "d_period": 3,
-                "slowing": 3,
+                "k_period": 21,
+                "d_period": 5,
+                "slowing": 5,
                 "method": "SMA",
                 "price_field": "Low_High"
             },
