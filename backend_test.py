@@ -157,7 +157,7 @@ class MQ5APITester:
         return success
 
     def test_generate_ea_code(self):
-        """Test generating MQL5 EA code"""
+        """Test generating MQL5 EA code and analyze for proper MQL5 syntax"""
         if not self.created_strategy_id:
             print("❌ No strategy ID available for EA generation test")
             return False
@@ -175,29 +175,134 @@ class MQ5APITester:
             print(f"   Strategy name: {strategy_name}")
             print(f"   Generated MQL5 code length: {len(mql5_code)} characters")
             
-            # Check for key MQL5 elements
-            key_elements = [
-                '#property copyright',
-                'input double',
-                'OnInit()',
-                'OnTick()',
-                'iStochastic',
-                'OrderSend',
-                'CalculateTotalProfit'
-            ]
-            
-            found_elements = []
-            for element in key_elements:
-                if element in mql5_code:
-                    found_elements.append(element)
-            
-            print(f"   Found {len(found_elements)}/{len(key_elements)} key MQL5 elements")
-            if len(found_elements) >= len(key_elements) * 0.8:  # At least 80% of elements
-                print("   ✅ MQL5 code appears to be well-formed")
-            else:
-                print("   ⚠️  MQL5 code may be incomplete")
+            # Analyze MQL5 code for proper syntax and features
+            self.analyze_mql5_code_quality(mql5_code)
                 
         return success
+
+    def analyze_mql5_code_quality(self, mql5_code):
+        """Comprehensive analysis of MQL5 code quality and syntax"""
+        print("\n📋 MQL5 Code Quality Analysis:")
+        print("-" * 40)
+        
+        # Check for proper MQL5 includes (not MQL4)
+        if '#include <Trade\\Trade.mqh>' in mql5_code:
+            print("   ✅ Proper MQL5 Trade library include found")
+        else:
+            print("   ❌ Missing proper MQL5 Trade library include")
+            
+        # Check for CTrade class usage
+        if 'CTrade' in mql5_code and 'trade;' in mql5_code:
+            print("   ✅ CTrade class object declaration found")
+        else:
+            print("   ❌ Missing CTrade class object declaration")
+            
+        # Check for modern MQL5 trading functions (not old MQL4)
+        if 'trade.Buy(' in mql5_code and 'trade.Sell(' in mql5_code:
+            print("   ✅ Modern MQL5 trading functions (trade.Buy/Sell) found")
+        else:
+            print("   ❌ Missing modern MQL5 trading functions")
+            
+        # Check for proper position management (MQL5 style)
+        if 'PositionsTotal()' in mql5_code and 'PositionGetTicket(' in mql5_code:
+            print("   ✅ Modern MQL5 position management functions found")
+        else:
+            print("   ❌ Missing modern MQL5 position management functions")
+            
+        # Check for indicator handle usage with CopyBuffer
+        if 'iStochastic(' in mql5_code and 'CopyBuffer(' in mql5_code:
+            print("   ✅ Proper indicator handle creation and CopyBuffer usage found")
+        else:
+            print("   ❌ Missing proper indicator handle or CopyBuffer usage")
+            
+        # Check for ulong type usage (MQL5 feature)
+        if 'ulong' in mql5_code:
+            print("   ✅ Modern ulong type usage found")
+        else:
+            print("   ❌ Missing modern ulong type usage")
+            
+        # Check for proper array handling
+        if 'ArraySetAsSeries(' in mql5_code:
+            print("   ✅ Proper array handling with ArraySetAsSeries found")
+        else:
+            print("   ❌ Missing proper array handling")
+            
+        # Check for old MQL4 functions that shouldn't be there
+        old_mql4_functions = ['OrderSend(', 'OrdersTotal(', 'OrderSelect(', 'OrderClose(']
+        old_found = [func for func in old_mql4_functions if func in mql5_code]
+        if old_found:
+            print(f"   ❌ Found old MQL4 functions: {', '.join(old_found)}")
+        else:
+            print("   ✅ No old MQL4 functions found - code is MQL5 compliant")
+            
+        # Check for strategy-specific parameters from test request
+        if 'InitialLotSize = 0.01' in mql5_code:
+            print("   ✅ Correct initial lot size (0.01) parameter found")
+        else:
+            print("   ❌ Initial lot size parameter not found or incorrect")
+            
+        if 'ProfitTarget = 5' in mql5_code:
+            print("   ✅ Correct profit target ($5.0) parameter found")
+        else:
+            print("   ❌ Profit target parameter not found or incorrect")
+            
+        if 'LossThreshold = 3' in mql5_code:
+            print("   ✅ Correct loss threshold ($3.0) parameter found")
+        else:
+            print("   ❌ Loss threshold parameter not found or incorrect")
+            
+        if 'StochK = 21' in mql5_code:
+            print("   ✅ Correct Stochastic K=21 parameter found")
+        else:
+            print("   ❌ Stochastic K parameter not found or incorrect")
+            
+        if 'StochD = 5' in mql5_code:
+            print("   ✅ Correct Stochastic D=5 parameter found")
+        else:
+            print("   ❌ Stochastic D parameter not found or incorrect")
+            
+        if 'StochSlowing = 5' in mql5_code:
+            print("   ✅ Correct Stochastic Slowing=5 parameter found")
+        else:
+            print("   ❌ Stochastic Slowing parameter not found or incorrect")
+            
+        # Check for proper error handling
+        if 'GetLastError()' in mql5_code:
+            print("   ✅ Error handling with GetLastError() found")
+        else:
+            print("   ❌ Missing proper error handling")
+            
+        # Check for proper memory management
+        if 'IndicatorRelease(' in mql5_code:
+            print("   ✅ Proper memory management for indicator handles found")
+        else:
+            print("   ❌ Missing proper memory management")
+            
+        # Overall assessment
+        print("\n📊 Overall MQL5 Code Assessment:")
+        modern_features = [
+            '#include <Trade\\Trade.mqh>' in mql5_code,
+            'CTrade' in mql5_code,
+            'trade.Buy(' in mql5_code,
+            'PositionsTotal()' in mql5_code,
+            'CopyBuffer(' in mql5_code,
+            'ulong' in mql5_code,
+            'ArraySetAsSeries(' in mql5_code
+        ]
+        
+        old_features = any(func in mql5_code for func in ['OrderSend(', 'OrdersTotal(', 'OrderSelect('])
+        
+        modern_count = sum(modern_features)
+        total_modern = len(modern_features)
+        
+        if modern_count >= total_modern * 0.9 and not old_features:
+            print("   🎉 EXCELLENT: Code is fully MQL5 compliant with modern syntax")
+        elif modern_count >= total_modern * 0.7 and not old_features:
+            print("   ✅ GOOD: Code is mostly MQL5 compliant")
+        elif old_features:
+            print("   ❌ POOR: Code contains old MQL4 syntax - needs fixing")
+        else:
+            print("   ⚠️  FAIR: Code needs improvement for full MQL5 compliance")
 
     def test_download_ea_file(self):
         """Test downloading EA file"""
